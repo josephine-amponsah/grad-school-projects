@@ -1,0 +1,58 @@
+{
+  "model": "Linear Classifier (TF-IDF + Logistic Regression)",
+  "train_accuracy": 0.5242325581395348,
+  "eval_accuracy": 0.3723296032553408,
+  "max_features": 5000,
+  "num_train_examples": 43000,
+  "num_eval_examples": 983,
+  "confusion_matrix": [
+    [
+      136,
+      79,
+      119
+    ],
+    [
+      120,
+      85,
+      110
+    ],
+    [
+      115,
+      74,
+      145
+    ]
+  ],
+  "classification_report": {
+    "0": {
+      "precision": 0.3665768194070081,
+      "recall": 0.40718562874251496,
+      "f1-score": 0.38581560283687943,
+      "support": 334.0
+    },
+    "1": {
+      "precision": 0.35714285714285715,
+      "recall": 0.2698412698412698,
+      "f1-score": 0.3074141048824593,
+      "support": 315.0
+    },
+    "2": {
+      "precision": 0.3877005347593583,
+      "recall": 0.4341317365269461,
+      "f1-score": 0.4096045197740113,
+      "support": 334.0
+    },
+    "accuracy": 0.3723296032553408,
+    "macro avg": {
+      "precision": 0.3704734037697412,
+      "recall": 0.370386211703577,
+      "f1-score": 0.36761140916445,
+      "support": 983.0
+    },
+    "weighted avg": {
+      "precision": 0.37073106438613057,
+      "recall": 0.3723296032553408,
+      "f1-score": 0.36877493793490557,
+      "support": 983.0
+    }
+  }
+}

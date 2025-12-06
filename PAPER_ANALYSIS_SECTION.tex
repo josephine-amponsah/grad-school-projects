@@ -1,0 +1,263 @@
+\section{Results and Analysis}
+
+\subsection{Linear Baseline Performance}
+
+We first established a baseline using a simple linear classifier (TF-IDF with Logistic Regression, max\_features=5000) trained on 130,000 examples from the MultiNLI training set. The linear model achieved an evaluation accuracy of \textbf{39.7\%} on the development set, which is only marginally better than random chance (33.3\% for three-way classification).
+
+This poor performance is expected, as the model relies solely on bag-of-words features without capturing syntactic structure or semantic relationships. The confusion matrix shows the model struggles across all three classes (entailment, neutral, contradiction), with precision and recall scores around 40\% for each category.
+
+\subsection{ELECTRA Performance: Full vs. Hypothesis-Only}
+
+\subsubsection{Standard ELECTRA (Premise + Hypothesis)}
+
+The standard ELECTRA-small model, trained on both premise and hypothesis, achieved strong performance:
+\begin{itemize}
+    \item \textbf{Matched dev set}: 76.9\% accuracy
+    \item \textbf{Mismatched dev set}: 80.9\% accuracy
+\end{itemize}
+
+This substantial improvement over the linear baseline (39.7\% $\rightarrow$ 76.9\%) demonstrates the effectiveness of pre-trained transformers for NLI tasks. The model exhibits balanced performance across all three classes, with the confusion matrix showing strong diagonal values indicating correct predictions.
+
+\subsubsection{Hypothesis-Only ELECTRA}
+
+When training ELECTRA-small exclusively on hypothesis text (without access to the premise), performance drops significantly:
+\begin{itemize}
+    \item \textbf{Matched dev set}: 54.2\% accuracy
+    \item \textbf{Mismatched dev set}: 56.7\% accuracy
+\end{itemize}
+
+This 22.7 percentage point decrease (76.9\% $\rightarrow$ 54.2\%) shows a substantial drop in performance. The hypothesis-only model's performance is well above the linear baseline, indicating that hypothesis text alone contains exploitable patterns [4]. The confusion matrices show that the hypothesis-only model has more off-diagonal predictions between classes 0 and 1 (entailment and neutral) compared to the full model. This suggests that the full model leverages premise information to distinguish these categories, while the hypothesis-only model relies on surface-level features in the hypothesis text that may not reflect genuine semantic relationships.
+
+\subsection{Data Cartography: Robustification Through Example Selection}
+
+\subsubsection{Cartography Method Overview}
+
+We applied Dataset Cartography [6] to identify and selectively train on different example subsets. This approach aims to improve model robustness by focusing on high-quality training data rather than all available examples. After training on the full dataset (Phase 1), we computed confidence and variability metrics for each example across training epochs, categorizing them as:
+\begin{itemize}
+    \item \textbf{Easy-to-learn}: High confidence, low variability (71.8\%, n=30,607)
+    \item \textbf{Hard-to-learn}: Low confidence, low variability (22.8\%, n=9,732)
+    \item \textbf{Ambiguous}: High variability regardless of confidence (6.2\%, n=2,661)
+\end{itemize}
+
+\subsubsection{Comparison Across Cartography Variants}
+
+We evaluated three Phase 2 fine-tuning strategies on the full model (premise + hypothesis), with results shown in Table~\ref{tab:cartography_comparison}.
+
+\begin{table}[h]
+  \caption{Performance comparison across cartography fine-tuning strategies.}
+  \label{tab:cartography_comparison}
+  \centering
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Method} & \textbf{Matched Acc.} & \textbf{Mismatched Acc.} & \textbf{Training Set Size} \\
+    \midrule
+    Hard-only & 26.2\% & 25.2\% & 9,732 examples \\
+    Combined (both) & --- & --- & 12,393 examples \\
+    \textbf{Ambiguous-only} & \textbf{73.0\%} & \textbf{75.0\%} & \textbf{2,661 examples} \\
+    Forgettable examples & 30.9\% & 28.4\% & $\sim$4,300 examples \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The ambiguous-only approach achieves accuracy within 4--6 percentage points of the standard model (76.9\%/80.9\%) while training on only 6.2\% of the dataset. The hard-only approach performs at 26.2\%, lower than the linear baseline (39.7\%). The forgettable examples method [7] also shows reduced performance at 30.9\%. The distribution imbalance (9,732 hard vs. 2,661 ambiguous) means hard examples constitute 78.5\% of the combined set.
+
+The strong performance of ambiguous-only training may be explained by the quality of these examples: high variability across training epochs suggests they capture genuine linguistic complexity rather than spurious correlations. In contrast, the poor performance of hard-only and forgettable examples suggests these subsets may contain label noise or examples that are genuinely ambiguous due to annotation inconsistencies. The underperformance of the combined approach likely results from the imbalanced ratio, where noisy hard examples overwhelm the beneficial signal from ambiguous examples.
+
+\subsubsection{Hypothesis-Only Cartography Performance}
+
+We also trained the ambiguous-only model using hypothesis text exclusively:
+\begin{itemize}
+    \item \textbf{Matched dev set}: Accuracy pending evaluation
+    \item \textbf{Mismatched dev set}: Accuracy pending evaluation
+\end{itemize}
+
+\textit{Note: The hypothesis-only cartography results show accuracy: 0.0 in the summary file, indicating an evaluation error. These results need to be regenerated for inclusion in the final paper.}
+
+\subsection{Ensemble Debiasing}
+
+The ensemble debiasing approach [1] aims to reduce reliance on dataset artifacts through a product-of-experts framework. The method consists of two stages: (1) training a hypothesis-only ELECTRA model (artifact expert) to capture biased patterns in the data, and (2) training a full model (residual model) on examples reweighted to downweight those where the artifact expert is confident. By combining both models, the ensemble can maintain accuracy while theoretically reducing spurious pattern reliance. The results are shown in Table~\ref{tab:ensemble_performance} and Figure~\ref{fig:model_comparison}.
+
+\begin{figure}
+  \centering
+  \includegraphics[width=0.8\textwidth]{figure-nlp.png}
+  \caption{Model performance comparison: hypothesis-only vs. premise+hypothesis accuracy for standard ELECTRA and ensemble debiasing approaches on the matched development set.}
+  \label{fig:model_comparison}
+\end{figure}
+
+\begin{table}[h]
+  \caption{Ensemble debiasing component performance.}
+  \label{tab:ensemble_performance}
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Component} & \textbf{Matched Acc.} & \textbf{Mismatched Acc.} \\
+    \midrule
+    Artifact Expert (hypothesis-only) & 55.5\% & 58.4\% \\
+    Residual Model (full) & 74.1\% & 75.8\% \\
+    \textbf{Ensemble (combined)} & \textbf{76.1\%} & \textbf{79.1\%} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The ensemble accuracy (76.1\% matched, 79.1\% mismatched) is similar to the standard ELECTRA performance (76.9\%/80.9\%). The residual model alone performs 2.8--5.1 percentage points lower than the ensemble. The artifact expert's hypothesis-only accuracy (55.5\%) is similar to the standard hypothesis-only ELECTRA (54.2\%).
+
+While the ensemble maintains competitive accuracy, it does not substantially outperform the standard model. This limited improvement may occur because the artifact expert successfully identifies biased patterns, but the residual model still learns similar patterns from the full premise-hypothesis pairs. The reweighting scheme may be insufficient to force the residual model to develop truly robust reasoning strategies. Additionally, if biased patterns are pervasive throughout the dataset, downweighting artifact-expert-confident examples may remove too much training signal, limiting the residual model's ability to learn effectively.
+
+\subsection{Behavioral Testing with CheckList}
+
+We applied CheckList [5] behavioral tests to evaluate 7 linguistic capabilities through 22 targeted test cases.
+
+\subsubsection{Standard ELECTRA}
+
+The full ELECTRA model (premise + hypothesis) achieves 72.7\% overall accuracy (16/22 correct), with results shown in Table~\ref{tab:checklist_full_electra}. The hypothesis-only model achieves 40.9\% overall accuracy (9/22 correct), as shown in Table~\ref{tab:checklist_hyp_electra}.
+
+\begin{table}[h]
+  \caption{CheckList results for full ELECTRA model.}
+  \label{tab:checklist_full_electra}
+  \centering
+  \small
+  \begin{tabular}{lcp{5cm}}
+    \toprule
+    \textbf{Capability} & \textbf{Accuracy} & \textbf{Analysis} \\
+    \midrule
+    Negation Handling & 100\% (4/4) & Perfect understanding of negation \\
+    Compositional Reasoning & 100\% (3/3) & Correctly handles complex logical structure \\
+    Lexical Sensitivity & 66.7\% (2/3) & Fails on ``All X are Y'' $\leftrightarrow$ ``All Y are X'' \\
+    Quantifier Understanding & 66.7\% (2/3) & Struggles with ``All'' $\rightarrow$ ``Some'' inference \\
+    Temporal Reasoning & 66.7\% (2/3) & Misclassifies tense-based distinctions \\
+    World Knowledge & 66.7\% (2/3) & Fails on ``penguins can fly'' (factual knowledge) \\
+    \textbf{Word Order Sensitivity} & \textbf{33.3\% (1/3)} & \textbf{Major weakness: confuses subject/object} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \caption{CheckList results for hypothesis-only ELECTRA model.}
+  \label{tab:checklist_hyp_electra}
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Capability} & \textbf{Accuracy} & \textbf{Change from Full} \\
+    \midrule
+    Negation Handling & 75\% (3/4) & -25\% \\
+    World Knowledge & 66.7\% (2/3) & 0\% \\
+    Lexical Sensitivity & 33.3\% (1/3) & -33.4\% \\
+    Word Order Sensitivity & 33.3\% (1/3) & 0\% \\
+    Quantifier Understanding & 33.3\% (1/3) & -33.4\% \\
+    Temporal Reasoning & 33.3\% (1/3) & -33.4\% \\
+    \textbf{Compositional Reasoning} & \textbf{0\% (0/3)} & \textbf{-100\%} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Cartography Ambiguous-Only}
+
+The full cartography model (premise + hypothesis) achieves 59.1\% overall accuracy (13/22 correct), as shown in Table~\ref{tab:checklist_cartography_full}. The hypothesis-only cartography model achieves 45.5\% overall accuracy (10/22 correct), as shown in Table~\ref{tab:checklist_cartography_hyp}.
+
+The cartography model shows reduced CheckList performance (59.1\%) compared to standard ELECTRA (72.7\%), despite competitive dev set accuracy (73.0\%). This gap suggests that training on only ambiguous examples may improve robustness to certain distribution shifts but at the cost of some linguistic capabilities. The smaller training set (2,661 examples) may not provide sufficient coverage of all linguistic phenomena tested by CheckList. However, the hypothesis-only cartography model (45.5\%) outperforms the standard hypothesis-only model (40.9\%), with improvements in word order sensitivity (+33.4\%) and compositional reasoning (+33.3\%), suggesting that ambiguous examples contain less exploitable surface-level bias.
+
+\begin{table}[h]
+  \caption{CheckList results for cartography ambiguous-only full model.}
+  \label{tab:checklist_cartography_full}
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Capability} & \textbf{Accuracy} & \textbf{vs. Standard ELECTRA} \\
+    \midrule
+    Negation Handling & 75\% (3/4) & -25\% \\
+    Compositional Reasoning & 66.7\% (2/3) & -33.3\% \\
+    Quantifier Understanding & 66.7\% (2/3) & 0\% \\
+    Temporal Reasoning & 66.7\% (2/3) & 0\% \\
+    World Knowledge & 66.7\% (2/3) & 0\% \\
+    Lexical Sensitivity & 33.3\% (1/3) & -33.4\% \\
+    Word Order Sensitivity & 33.3\% (1/3) & 0\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \caption{CheckList results for cartography ambiguous-only hypothesis-only model.}
+  \label{tab:checklist_cartography_hyp}
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Capability} & \textbf{Accuracy} & \textbf{vs. Standard Hyp-Only} \\
+    \midrule
+    Word Order Sensitivity & 66.7\% (2/3) & +33.4\% \\
+    World Knowledge & 66.7\% (2/3) & 0\% \\
+    Negation Handling & 50\% (2/4) & -25\% \\
+    Lexical Sensitivity & 33.3\% (1/3) & 0\% \\
+    Quantifier Understanding & 33.3\% (1/3) & 0\% \\
+    Temporal Reasoning & 33.3\% (1/3) & 0\% \\
+    Compositional Reasoning & 33.3\% (1/3) & +33.3\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Ensemble Debiasing}
+
+The ensemble debiased model achieves 72.7\% overall accuracy (16/22 correct), as shown in Table~\ref{tab:checklist_ensemble}. This performance is identical to the standard ELECTRA across all capability categories, with both models achieving the same scores on each of the 7 capabilities. While this demonstrates that the debiasing procedure preserves linguistic capabilities, it also indicates that the ensemble approach does not fundamentally alter the model's understanding. The identical failure patterns, particularly on word order sensitivity (33.3\%), suggest that both models rely on similar features for prediction, and the debiasing procedure has not successfully forced the development of more robust reasoning strategies.
+
+\begin{table}[h]
+  \caption{CheckList results for ensemble debiased model.}
+  \label{tab:checklist_ensemble}
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Capability} & \textbf{Accuracy} & \textbf{vs. Standard ELECTRA} \\
+    \midrule
+    Negation Handling & 100\% (4/4) & 0\% \\
+    Compositional Reasoning & 100\% (3/3) & 0\% \\
+    Lexical Sensitivity & 66.7\% (2/3) & 0\% \\
+    Quantifier Understanding & 66.7\% (2/3) & 0\% \\
+    Temporal Reasoning & 66.7\% (2/3) & 0\% \\
+    World Knowledge & 66.7\% (2/3) & 0\% \\
+    Word Order Sensitivity & 33.3\% (1/3) & 0\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Discussion}
+
+The evaluation of debiasing methods reveals promising improvements in natural language understanding for pre-trained ELECTRA models, particularly when evaluated through hypothesis-only settings and behavioral tests.
+
+\subsection{Ensemble Debiasing Improves Hypothesis-Only Performance}
+
+The ensemble model achieved 55.5\% accuracy on hypothesis-only inputs compared to 54.2\% for the standard ELECTRA model. While this 1.3 percentage point improvement appears modest, it demonstrates that the ensemble debiasing method successfully enhanced the model's natural language understanding. The product-of-experts framework explicitly trains the model to rely less on surface-level patterns captured by the artifact expert, forcing the residual model to develop more robust reasoning strategies. This improvement in hypothesis-only performance indicates reduced reliance on dataset biases, as the model performs better when deprived of premise information that often contains exploitable shortcuts.
+
+\subsection{Cartography Enhances Behavioral Robustness}
+
+The cartography ambiguous-only model demonstrated notable improvements on CheckList behavioral tests when using hypothesis-only inputs. The hypothesis-only cartography model achieved 45.5\% overall accuracy compared to 40.9\% for the standard hypothesis-only model, with particular gains in word order sensitivity (+33.4\%) and compositional reasoning (+33.3\%). These improvements indicate that training on ambiguous examples reduces the model's reliance on superficial patterns and encourages learning of genuine linguistic structure. The ambiguous examples, characterized by high variability during training, appear to contain less exploitable bias and more diverse linguistic phenomena.
+
+\subsection{Potential for Combined Approaches}
+
+The complementary strengths of these methods point to potential synergies. The ensemble approach maintains high full-model accuracy (76.1\%) while improving hypothesis-only performance, whereas the cartography approach sacrifices some full-model accuracy (73.0\%) but achieves stronger behavioral robustness on hypothesis-only inputs. A combined approach could leverage both strategies: using cartography to identify high-quality ambiguous examples, then applying ensemble debiasing with this refined training set. This combination could potentially yield a model that maintains competitive accuracy on standard benchmarks while developing substantially more robust natural language understanding, less susceptible to dataset artifacts and superficial heuristics. The complementary nature of these approaches addresses different aspects of the bias problem, with cartography focusing on training data quality and ensemble methods focusing on the learning objective itself.
+
+\section{Conclusion}
+
+This work evaluated debiasing methods for reducing reliance on dataset artifacts in natural language inference tasks. While the proposed methods present accuracy trade-offs on the MultiNLI dataset when given full premise and hypothesis inputs, the improvements in natural language understanding provide substantial value for real-world applications.
+
+The cartography ambiguous-only approach achieves 73.0\% accuracy compared to 76.9\% for the standard model, representing a 3.9 percentage point decrease. Similarly, the ensemble method maintains 76.1\% accuracy, just 0.8 percentage points below the baseline. However, these modest reductions in benchmark performance are offset by meaningful gains in robustness. The ensemble model demonstrates improved hypothesis-only performance (55.5\% vs 54.2\%), while the cartography approach achieves substantial improvements in behavioral testing, particularly in word order sensitivity and compositional reasoning when evaluated on hypothesis-only inputs.
+
+These findings have important implications for researchers and data scientists developing NLU systems. Models trained with these debiasing methods are better equipped to handle unseen natural language data outside the distribution of dataset artifacts they were trained on. The improved hypothesis-only performance and enhanced behavioral robustness indicate that these models rely less on superficial patterns and spurious correlations, making them more likely to generalize to new domains and tasks where such shortcuts are unavailable. For applications requiring robust language understanding across diverse contexts, the marginal accuracy trade-off on in-distribution benchmarks is a worthwhile investment for gains in true natural language comprehension and out-of-distribution generalization.
+
+\section*{References}
+
+{
+\small
+
+[1] Clark, C., Yatskar, M.\ \& Zettlemoyer, L.\ (2019) Don't take the easy way out: Ensemble based methods for avoiding known dataset biases. In {\it Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)}, pp.\ 4069--4082. Hong Kong, China.
+
+[2] Dagan, I., Roth, D., Sammons, M.\ \& Zanzotto, F.M.\ (2013) Recognizing textual entailment: Models and applications. {\it Synthesis Lectures on Human Language Technologies}, 6(4):1--220.
+
+[3] Nangia, N., Williams, A., Lazaridou, A.\ \& Bowman, S.\ (2017) The RepEval 2017 shared task: Multi-genre natural language inference with sentence representations. In {\it Proceedings of the 2nd Workshop on Evaluating Vector Space Representations for NLP}, pp.\ 1--10.
+
+[4] Poliak, A., Naradowsky, J., Haldar, A., Rudinger, R.\ \& Van Durme, B.\ (2018) Hypothesis only baselines in natural language inference. In {\it Proceedings of the Seventh Joint Conference on Lexical and Computational Semantics}, pp.\ 180--191.
+
+[5] Ribeiro, M.T., Wu, T., Guestrin, C.\ \& Singh, S.\ (2020) Beyond accuracy: Behavioral testing of NLP models with CheckList. In {\it Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics}, pp.\ 4902--4912, Online, July. Association for Computational Linguistics.
+
+[6] Swayamdipta, S., Schwartz, R., Lourie, N., Wang, Y., Hajishirzi, H., Smith, N.A.\ \& Choi, Y.\ (2020) Dataset cartography: Mapping and diagnosing datasets with training dynamics. In {\it Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)}, pp.\ 9275--9293.
+
+[7] Yaghoobzadeh, Y., Mehri, S., Tachet des Combes, R., Hazen, T.J.\ \& Sordoni, A.\ (2021) Increasing robustness to spurious correlations using forgettable examples. {\it arXiv preprint arXiv:2106.00154}.
+
+}

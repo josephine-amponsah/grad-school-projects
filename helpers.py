@@ -13,15 +13,68 @@ QA_MAX_ANSWER_LENGTH = 30
 def prepare_dataset_nli(examples, tokenizer, max_seq_length=None):
     max_seq_length = tokenizer.model_max_length if max_seq_length is None else max_seq_length
 
+    # Support multiple possible field names from different MultiNLI/GLUE dumps
+    if 'premise' in examples and 'hypothesis' in examples:
+        premises = examples['premise']
+        hypotheses = examples['hypothesis']
+    elif 'sentence1' in examples and 'sentence2' in examples:
+        premises = examples['sentence1']
+        hypotheses = examples['sentence2']
+    else:
+        # Try a couple of other common field names, else raise a helpful error
+        possible_premise = None
+        possible_hypothesis = None
+        for k in examples.keys():
+            lk = k.lower()
+            if lk.endswith('premise') or lk.endswith('sentence1') or lk == 's1' or lk == 'sent1':
+                possible_premise = k
+            if lk.endswith('hypothesis') or lk.endswith('sentence2') or lk == 's2' or lk == 'sent2':
+                possible_hypothesis = k
+        if possible_premise and possible_hypothesis:
+            premises = examples[possible_premise]
+            hypotheses = examples[possible_hypothesis]
+        else:
+            raise KeyError("Could not find premise/hypothesis fields in dataset. Available keys: " + ",".join(list(examples.keys())))
+
+    # Labels may be under 'label' or 'gold_label' and may be strings like 'entailment'
+    raw_labels = None
+    if 'label' in examples:
+        raw_labels = examples['label']
+    elif 'gold_label' in examples:
+        raw_labels = examples['gold_label']
+
+    # Map string labels to integer ids expected by the model/trainer
+    label_map = {'entailment': 0, 'neutral': 1, 'contradiction': 2}
+
+    def _map_label(l):
+        # handle common cases: int, numeric string, '-' (unlabeled), or named label
+        if l is None:
+            return -1
+        if isinstance(l, (int, float)):
+            return int(l)
+        if isinstance(l, str):
+            if l.isdigit():
+                return int(l)
+            if l == '-':
+                return -1
+            low = l.strip().lower()
+            return label_map.get(low, -1)
+        return -1
+
+    labels = None
+    if raw_labels is not None:
+        labels = [_map_label(x) for x in raw_labels]
+
     tokenized_examples = tokenizer(
-        examples['premise'],
-        examples['hypothesis'],
+        premises,
+        hypotheses,
         truncation=True,
         max_length=max_seq_length,
         padding='max_length'
     )
 
-    tokenized_examples['label'] = examples['label']
+    if labels is not None:
+        tokenized_examples['label'] = labels
     return tokenized_examples
 
 

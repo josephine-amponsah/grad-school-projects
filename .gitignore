@@ -1,2 +1,33 @@
 *.pyc
 output/
+.venv/
+__pycache__/
+cartography_electra_10pct/
+cartography_electra_50pct/
+cartography_electra_90pct/
+cartography_electra_ambiguous_only/
+cartography_electra_hard_only/
+cartography_electra_forgettable/
+ensemble_debiasing/
+
+# Exclude large model files (>100MB GitHub limit)
+*.pt
+**/optimizer.pt
+**/model.pt
+**/*.pt
+
+# Exclude all model checkpoints and trained models
+**/checkpoint-*/
+**/trained_model/
+**/cartography_model/
+**/artifact_expert_model/
+**/residual_model/
+**/robustified_model/
+
+# Exclude specific large directories
+cartography_*/
+ensemble_debiased_electra*/
+robustified_electra*/
+robustify_debug/
+electra_*/
+test_hypothesis_minimal/

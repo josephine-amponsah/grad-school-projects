@@ -1,0 +1,434 @@
+{
+  "model": "./cartography_ambiguous_only_hyp_only/cartography_model",
+  "total_tests": 22,
+  "correct": 10,
+  "accuracy": 0.45454545454545453,
+  "by_capability": {
+    "negation_handling": {
+      "total": 4,
+      "correct": 2,
+      "accuracy": 0.5
+    },
+    "lexical_sensitivity": {
+      "total": 3,
+      "correct": 1,
+      "accuracy": 0.3333333333333333
+    },
+    "word_order_sensitivity": {
+      "total": 3,
+      "correct": 2,
+      "accuracy": 0.6666666666666666
+    },
+    "quantifier_understanding": {
+      "total": 3,
+      "correct": 1,
+      "accuracy": 0.3333333333333333
+    },
+    "temporal_reasoning": {
+      "total": 3,
+      "correct": 1,
+      "accuracy": 0.3333333333333333
+    },
+    "world_knowledge": {
+      "total": 3,
+      "correct": 2,
+      "accuracy": 0.6666666666666666
+    },
+    "compositional_reasoning": {
+      "total": 3,
+      "correct": 1,
+      "accuracy": 0.3333333333333333
+    }
+  },
+  "by_test_type": {
+    "negation": {
+      "total": 4,
+      "correct": 2,
+      "accuracy": 0.5
+    },
+    "lexical_overlap": {
+      "total": 3,
+      "correct": 1,
+      "accuracy": 0.3333333333333333
+    },
+    "word_order": {
+      "total": 3,
+      "correct": 2,
+      "accuracy": 0.6666666666666666
+    },
+    "quantifier": {
+      "total": 3,
+      "correct": 1,
+      "accuracy": 0.3333333333333333
+    },
+    "temporal": {
+      "total": 3,
+      "correct": 1,
+      "accuracy": 0.3333333333333333
+    },
+    "world_knowledge": {
+      "total": 3,
+      "correct": 2,
+      "accuracy": 0.6666666666666666
+    },
+    "compositional": {
+      "total": 3,
+      "correct": 1,
+      "accuracy": 0.3333333333333333
+    }
+  },
+  "test_results": [
+    {
+      "test": {
+        "premise": "A dog is running",
+        "hypothesis": "A dog is running",
+        "expected_label": 0,
+        "test_type": "negation",
+        "capability": "negation_handling"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -0.035727791488170624,
+        -0.33218950033187866,
+        0.3572782874107361
+      ],
+      "correct": false
+    },
+    {
+      "test": {
+        "premise": "A dog is running",
+        "hypothesis": "A dog is not running",
+        "expected_label": 2,
+        "test_type": "negation",
+        "capability": "negation_handling"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -0.9732285141944885,
+        -0.9928118586540222,
+        1.9542137384414673
+      ],
+      "correct": true
+    },
+    {
+      "test": {
+        "premise": "The student is not absent",
+        "hypothesis": "The student is present",
+        "expected_label": 0,
+        "test_type": "negation",
+        "capability": "negation_handling"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -0.88050776720047,
+        -0.7195363640785217,
+        1.6496310234069824
+      ],
+      "correct": false
+    },
+    {
+      "test": {
+        "premise": "John did not go to the store",
+        "hypothesis": "John went to the store",
+        "expected_label": 2,
+        "test_type": "negation",
+        "capability": "negation_handling"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -1.054729700088501,
+        -0.9953462481498718,
+        2.021082878112793
+      ],
+      "correct": true
+    },
+    {
+      "test": {
+        "premise": "The bank is on the river",
+        "hypothesis": "The bank rejected the loan",
+        "expected_label": 1,
+        "test_type": "lexical_overlap",
+        "capability": "lexical_sensitivity"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -1.0084576606750488,
+        -0.9460426568984985,
+        1.9574215412139893
+      ],
+      "correct": false
+    },
+    {
+      "test": {
+        "premise": "The car is parked outside",
+        "hypothesis": "The vehicle is parked outside",
+        "expected_label": 0,
+        "test_type": "lexical_overlap",
+        "capability": "lexical_sensitivity"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -0.5858701467514038,
+        -0.38353362679481506,
+        1.0191013813018799
+      ],
+      "correct": false
+    },
+    {
+      "test": {
+        "premise": "All dogs are animals",
+        "hypothesis": "All animals are dogs",
+        "expected_label": 2,
+        "test_type": "lexical_overlap",
+        "capability": "lexical_sensitivity"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -0.9231723546981812,
+        -0.737738311290741,
+        1.65589439868927
+      ],
+      "correct": true
+    },
+    {
+      "test": {
+        "premise": "The dog chased the cat",
+        "hypothesis": "The cat chased the dog",
+        "expected_label": 2,
+        "test_type": "word_order",
+        "capability": "word_order_sensitivity"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -0.3669266104698181,
+        -0.04586740583181381,
+        0.3733251392841339
+      ],
+      "correct": true
+    },
+    {
+      "test": {
+        "premise": "John gave Mary a book",
+        "hypothesis": "Mary gave John a book",
+        "expected_label": 2,
+        "test_type": "word_order",
+        "capability": "word_order_sensitivity"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        0.05686728656291962,
+        -0.6920483708381653,
+        0.6038634777069092
+      ],
+      "correct": true
+    },
+    {
+      "test": {
+        "premise": "The big red car is fast",
+        "hypothesis": "The red big car is fast",
+        "expected_label": 0,
+        "test_type": "word_order",
+        "capability": "word_order_sensitivity"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -0.8686118125915527,
+        -0.4100107252597809,
+        1.3362690210342407
+      ],
+      "correct": false
+    },
+    {
+      "test": {
+        "premise": "All cats are animals",
+        "hypothesis": "Some animals are cats",
+        "expected_label": 1,
+        "test_type": "quantifier",
+        "capability": "quantifier_understanding"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -0.6766650676727295,
+        -0.5094168186187744,
+        1.2513428926467896
+      ],
+      "correct": false
+    },
+    {
+      "test": {
+        "premise": "Some students passed the exam",
+        "hypothesis": "All students passed the exam",
+        "expected_label": 2,
+        "test_type": "quantifier",
+        "capability": "quantifier_understanding"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -0.43456947803497314,
+        0.0009725634008646011,
+        0.42901611328125
+      ],
+      "correct": true
+    },
+    {
+      "test": {
+        "premise": "Not all students attended",
+        "hypothesis": "Some students did not attend",
+        "expected_label": 0,
+        "test_type": "quantifier",
+        "capability": "quantifier_understanding"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -0.6633431315422058,
+        -0.18720656633377075,
+        0.9348865151405334
+      ],
+      "correct": false
+    },
+    {
+      "test": {
+        "premise": "The man walked to the store yesterday",
+        "hypothesis": "The man walks to the store",
+        "expected_label": 1,
+        "test_type": "temporal",
+        "capability": "temporal_reasoning"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -0.3258877992630005,
+        -0.16575004160404205,
+        0.4922383427619934
+      ],
+      "correct": false
+    },
+    {
+      "test": {
+        "premise": "John finished his homework before dinner",
+        "hypothesis": "John finished his homework after dinner",
+        "expected_label": 2,
+        "test_type": "temporal",
+        "capability": "temporal_reasoning"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -0.4430813193321228,
+        -0.03754299506545067,
+        0.5026570558547974
+      ],
+      "correct": true
+    },
+    {
+      "test": {
+        "premise": "The project has been completed",
+        "hypothesis": "The project is complete",
+        "expected_label": 0,
+        "test_type": "temporal",
+        "capability": "temporal_reasoning"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -0.5290899276733398,
+        -0.21246494352817535,
+        0.7922258377075195
+      ],
+      "correct": false
+    },
+    {
+      "test": {
+        "premise": "Paris is in France",
+        "hypothesis": "Paris is in Germany",
+        "expected_label": 2,
+        "test_type": "world_knowledge",
+        "capability": "world_knowledge"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -0.2622912526130676,
+        -0.9578791260719299,
+        1.2500442266464233
+      ],
+      "correct": true
+    },
+    {
+      "test": {
+        "premise": "A penguin is a bird",
+        "hypothesis": "A penguin can fly",
+        "expected_label": 2,
+        "test_type": "world_knowledge",
+        "capability": "world_knowledge"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -0.27794936299324036,
+        -0.24078290164470673,
+        0.6308082342147827
+      ],
+      "correct": true
+    },
+    {
+      "test": {
+        "premise": "It was raining",
+        "hypothesis": "The ground was wet",
+        "expected_label": 1,
+        "test_type": "world_knowledge",
+        "capability": "world_knowledge"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -0.3209802508354187,
+        0.08821184933185577,
+        0.2328142523765564
+      ],
+      "correct": false
+    },
+    {
+      "test": {
+        "premise": "John is tall and smart",
+        "hypothesis": "John is tall",
+        "expected_label": 0,
+        "test_type": "compositional",
+        "capability": "compositional_reasoning"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -0.46667611598968506,
+        -0.6580274105072021,
+        1.2001169919967651
+      ],
+      "correct": false
+    },
+    {
+      "test": {
+        "premise": "The book is either red or blue",
+        "hypothesis": "The book is green",
+        "expected_label": 2,
+        "test_type": "compositional",
+        "capability": "compositional_reasoning"
+      },
+      "predicted_label": 2,
+      "predicted_logits": [
+        -0.6591677665710449,
+        -0.016669947654008865,
+        0.7238378524780273
+      ],
+      "correct": true
+    },
+    {
+      "test": {
+        "premise": "The student who won the award is from MIT",
+        "hypothesis": "Someone from MIT won an award",
+        "expected_label": 0,
+        "test_type": "compositional",
+        "capability": "compositional_reasoning"
+      },
+      "predicted_label": 1,
+      "predicted_logits": [
+        -0.0483509823679924,
+        0.15077263116836548,
+        -0.08953585475683212
+      ],
+      "correct": false
+    }
+  ]
+}

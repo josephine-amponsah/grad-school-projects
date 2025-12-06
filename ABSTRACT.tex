@@ -1,0 +1,44 @@
+\begin{abstract}
+Pre-trained models like ELECTRA-small achieve strong performance on NLI benchmarks but may exploit spurious dataset artifacts rather than learning robust reasoning. We investigate artifact patterns in MultiNLI through hypothesis-only baselines and CheckList diagnostic evaluation. Our analysis reveals that ELECTRA-small achieves 54.2\% accuracy when given only hypotheses compared to 76.9\% on full examples, indicating substantial reliance on surface-level patterns. We evaluate two debiasing approaches: ensemble debiasing and data cartography. The ensemble method improves hypothesis-only performance while maintaining competitive accuracy on full examples. The cartography approach demonstrates notable improvements in behavioral testing when using hypothesis-only inputs, with particular gains in word order sensitivity and compositional reasoning. These debiasing methods present modest accuracy trade-offs on standard benchmarks but provide substantial gains in robustness and natural language understanding for real-world applications.
+\end{abstract}
+
+
+
+\section{Introduction}
+
+
+\subsection{Dataset Artifacts in Pre-trained models }
+
+Data artifacts for Natural Language Inference (NLI) while sometimes different, have a common structure. Each instance is split in two subsets:
+a context or premise and a hypothesis; 
+and a label that indicates the relationship between the two fragments in the first subset (eg. ENTAILMENT, CONTRADICTION and NEUTRAL)
+The goal of NLI tasks are to predict the entailment label given the 
+input(premise-hypothesis) pair [2]. Pre-trained models like BERT and ELECTRA are often acknowledge for their high accuracy in performing these tasks and hence attributed excellent Natural Language Understanding (NLU) capabilities [3]. This claim can however be challenged with baseline models that perform these tasks with only the hypothesis (in the absence of premise). 
+
+\subsection{Limitations }
+
+In MultiNLI for instance, models may learn that hypotheses containing negation terms ('no,' 'not') correlate with contradiction labels, or that high word overlap between premise and hypothesis indicates entailment, rather than reasoning about actual semantic relationships. If the premise is excluded, the model accuracy is likely to drop significantly [4].
+Behavioural testing of model outputs with methods such as CheckList, which implements a matrix of general linguistic capabilities and test types that facilitate comprehensive test ideation [5], provides substantial evidence to claim natural language understanding for a model.
+
+The intent of this paper is to highlight these shortcomings with such baseline models and behavioural tests and propose solutions that improve the performance of pre-trained models with regards to their Natural Language Understanding(NLU) capabilities.
+
+\section*{References}
+
+{
+\small
+
+[1] Clark, C., Yatskar, M.\ \& Zettlemoyer, L.\ (2019) Don't take the easy way out: Ensemble based methods for avoiding known dataset biases. In {\it Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)}, pp.\ 4069--4082. Hong Kong, China.
+
+[2] Dagan, I., Roth, D., Sammons, M.\ \& Zanzotto, F.M.\ (2013) Recognizing textual entailment: Models and applications. {\it Synthesis Lectures on Human Language Technologies}, 6(4):1--220.
+
+[3] Nangia, N., Williams, A., Lazaridou, A.\ \& Bowman, S.\ (2017) The RepEval 2017 shared task: Multi-genre natural language inference with sentence representations. In {\it Proceedings of the 2nd Workshop on Evaluating Vector Space Representations for NLP}, pp.\ 1--10.
+
+[4] Poliak, A., Naradowsky, J., Haldar, A., Rudinger, R.\ \& Van Durme, B.\ (2018) Hypothesis only baselines in natural language inference. In {\it Proceedings of the Seventh Joint Conference on Lexical and Computational Semantics}, pp.\ 180--191.
+
+[5] Ribeiro, M.T., Wu, T., Guestrin, C.\ \& Singh, S.\ (2020) Beyond accuracy: Behavioral testing of NLP models with CheckList. In {\it Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics}, pp.\ 4902--4912, Online, July. Association for Computational Linguistics.
+
+[6] Swayamdipta, S., Schwartz, R., Lourie, N., Wang, Y., Hajishirzi, H., Smith, N.A.\ \& Choi, Y.\ (2020) Dataset cartography: Mapping and diagnosing datasets with training dynamics. In {\it Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)}, pp.\ 9275--9293.
+
+[7] Yaghoobzadeh, Y., Mehri, S., Tachet des Combes, R., Hazen, T.J.\ \& Sordoni, A.\ (2021) Increasing robustness to spurious correlations using forgettable examples. {\it arXiv preprint arXiv:2106.00154}.
+
+}

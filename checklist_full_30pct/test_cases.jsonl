@@ -1,0 +1,22 @@
+{"premise": "A dog is running", "hypothesis": "A dog is running", "expected_label": 0, "test_type": "negation", "capability": "negation_handling"}
+{"premise": "A dog is running", "hypothesis": "A dog is not running", "expected_label": 2, "test_type": "negation", "capability": "negation_handling"}
+{"premise": "The student is not absent", "hypothesis": "The student is present", "expected_label": 0, "test_type": "negation", "capability": "negation_handling"}
+{"premise": "John did not go to the store", "hypothesis": "John went to the store", "expected_label": 2, "test_type": "negation", "capability": "negation_handling"}
+{"premise": "The bank is on the river", "hypothesis": "The bank rejected the loan", "expected_label": 1, "test_type": "lexical_overlap", "capability": "lexical_sensitivity"}
+{"premise": "The car is parked outside", "hypothesis": "The vehicle is parked outside", "expected_label": 0, "test_type": "lexical_overlap", "capability": "lexical_sensitivity"}
+{"premise": "All dogs are animals", "hypothesis": "All animals are dogs", "expected_label": 2, "test_type": "lexical_overlap", "capability": "lexical_sensitivity"}
+{"premise": "The dog chased the cat", "hypothesis": "The cat chased the dog", "expected_label": 2, "test_type": "word_order", "capability": "word_order_sensitivity"}
+{"premise": "John gave Mary a book", "hypothesis": "Mary gave John a book", "expected_label": 2, "test_type": "word_order", "capability": "word_order_sensitivity"}
+{"premise": "The big red car is fast", "hypothesis": "The red big car is fast", "expected_label": 0, "test_type": "word_order", "capability": "word_order_sensitivity"}
+{"premise": "All cats are animals", "hypothesis": "Some animals are cats", "expected_label": 1, "test_type": "quantifier", "capability": "quantifier_understanding"}
+{"premise": "Some students passed the exam", "hypothesis": "All students passed the exam", "expected_label": 2, "test_type": "quantifier", "capability": "quantifier_understanding"}
+{"premise": "Not all students attended", "hypothesis": "Some students did not attend", "expected_label": 0, "test_type": "quantifier", "capability": "quantifier_understanding"}
+{"premise": "The man walked to the store yesterday", "hypothesis": "The man walks to the store", "expected_label": 1, "test_type": "temporal", "capability": "temporal_reasoning"}
+{"premise": "John finished his homework before dinner", "hypothesis": "John finished his homework after dinner", "expected_label": 2, "test_type": "temporal", "capability": "temporal_reasoning"}
+{"premise": "The project has been completed", "hypothesis": "The project is complete", "expected_label": 0, "test_type": "temporal", "capability": "temporal_reasoning"}
+{"premise": "Paris is in France", "hypothesis": "Paris is in Germany", "expected_label": 2, "test_type": "world_knowledge", "capability": "world_knowledge"}
+{"premise": "A penguin is a bird", "hypothesis": "A penguin can fly", "expected_label": 2, "test_type": "world_knowledge", "capability": "world_knowledge"}
+{"premise": "It was raining", "hypothesis": "The ground was wet", "expected_label": 1, "test_type": "world_knowledge", "capability": "world_knowledge"}
+{"premise": "John is tall and smart", "hypothesis": "John is tall", "expected_label": 0, "test_type": "compositional", "capability": "compositional_reasoning"}
+{"premise": "The book is either red or blue", "hypothesis": "The book is green", "expected_label": 2, "test_type": "compositional", "capability": "compositional_reasoning"}
+{"premise": "The student who won the award is from MIT", "hypothesis": "Someone from MIT won an award", "expected_label": 0, "test_type": "compositional", "capability": "compositional_reasoning"}

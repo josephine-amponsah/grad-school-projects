@@ -3,3 +3,6 @@ datasets
 torch
 tqdm
 transformers
+evaluate
+nltk
+numpy
