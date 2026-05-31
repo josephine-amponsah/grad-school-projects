@@ -15,6 +15,7 @@ This repository contains code for analyzing Natural Language Inference (NLI) usi
 4. **CheckList Behavioral Tests** (`checklist_nli.py`): Behavioral testing framework for NLI models inspired by Ribeiro et al. (2020), testing linguistic capabilities beyond accuracy.
 
 All models are trained and evaluated on the [MultiNLI dataset](https://cims.nyu.edu/~sbowman/multinli/).
+Paper Submitted [NLU Optimization](https://github.com/josephine-amponsah/multi-nli-nlu-optimization/blob/main/NLU%20Optimization%20Paper.pdf).
 
 ---
 
